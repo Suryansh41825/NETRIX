@@ -9,9 +9,9 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-const NETSH = `There is 1 interface on the system:\r\n\r\n    Name                   : Wi-Fi\r\n    State                  : connected\r\n    SSID                   : TestNet\r\n    AP BSSID               : 3c:46:45:29:aa:06\r\n    Band                   : 5 GHz\r\n    Channel                : 44\r\n    Radio type             : 802.11ac\r\n    Authentication         : WPA2-Personal\r\n    Receive rate (Mbps)    : 866.7\r\n    Transmit rate (Mbps)   : 866.7\r\n    Signal                 : 82% \r\n    Rssi                   : -58\r\n`;
+const NETSH = `There is 1 interface on the system:\r\n\r\n    Name                   : Wi-Fi\r\n    State                  : connected\r\n    SSID                   : TestNet\r\n    AP BSSID               : 3c:46:45:00:00:01\r\n    Band                   : 5 GHz\r\n    Channel                : 44\r\n    Radio type             : 802.11ac\r\n    Authentication         : WPA2-Personal\r\n    Receive rate (Mbps)    : 866.7\r\n    Transmit rate (Mbps)   : 866.7\r\n    Signal                 : 82% \r\n    Rssi                   : -58\r\n`;
 const PING = `Pinging 8.8.8.8 with 32 bytes of data:\r\nReply from 8.8.8.8: bytes=32 time=9ms TTL=119\r\nReply from 8.8.8.8: bytes=32 time=12ms TTL=119\r\nReply from 8.8.8.8: bytes=32 time=10ms TTL=119\r\nRequest timed out.\r\n\r\nPing statistics for 8.8.8.8:\r\n    Packets: Sent = 4, Received = 3, Lost = 1 (25% loss),\r\n`;
-const ARP = `Interface: 192.168.1.8 --- 0xf\r\n  Internet Address      Physical Address      Type\r\n  192.168.1.1           3c-46-45-29-aa-06     dynamic\r\n  192.168.1.2           d8-32-e3-3c-7c-9e     dynamic\r\n  224.0.0.251           01-00-5e-00-00-fb     static\r\n`;
+const ARP = `Interface: 192.168.1.8 --- 0xf\r\n  Internet Address      Physical Address      Type\r\n  192.168.1.1           3c-46-45-00-00-01     dynamic\r\n  192.168.1.2           02-00-00-00-00-02     dynamic\r\n  224.0.0.251           01-00-5e-00-00-fb     static\r\n`;
 const NETWORKS = `SSID 1 : HomeNet\r\n    BSSID 1        : aa:bb:cc:dd:ee:01\r\n         Signal     : 70%\r\n         Channel    : 6\r\n         Band       : 2.4 GHz\r\n    BSSID 2        : aa:bb:cc:dd:ee:02\r\n         Signal     : 40%\r\n         Channel    : 11\r\n`;
 
 describe('netsh parsing', () => {
@@ -42,7 +42,7 @@ describe('ping / arp / route parsing', () => {
     expect(p.reachable).toBe(false); expect(p.avgMs).toBeNull();
   });
   it('parses ARP and drops multicast', () => {
-    const a = parseArp(ARP); expect(a).toHaveLength(2); expect(a[0].mac).toBe('3c:46:45:29:aa:06');
+    const a = parseArp(ARP); expect(a).toHaveLength(2); expect(a[0].mac).toBe('3c:46:45:00:00:01');
   });
   it('finds default gateway', () => {
     expect(parseDefaultGateway('  0.0.0.0          0.0.0.0      192.168.1.1      192.168.1.8     45')).toBe('192.168.1.1');
@@ -64,7 +64,7 @@ describe('calculations', () => {
     expect(h).toHaveLength(254); expect(h[0]).toBe('192.168.1.1'); expect(h[h.length - 1]).toBe('192.168.1.254');
   });
   it('vendor lookup does not guess unknowns', () => {
-    expect(vendorForMac('3c:46:45:29:aa:06')).toBe('TP-Link');
+    expect(vendorForMac('3c:46:45:00:00:01')).toBe('TP-Link');
     expect(vendorForMac('02:11:22:33:44:55')).toMatch(/randomised/);
     expect(vendorForMac('f8:ee:dd:cc:bb:aa')).toBeNull();
   });
