@@ -1,0 +1,27 @@
+{
+  "name": "netrix",
+  "version": "1.0.0",
+  "private": true,
+  "description": "NETRIX — Network Intelligence & Advanced Diagnostics Platform",
+  "scripts": {
+    "install:all": "npm install && npm --prefix frontend install && npm --prefix backend install",
+    "dev": "npm --prefix backend run dev",
+    "dev:frontend": "npm --prefix frontend run dev",
+    "build": "npm --prefix backend run build && npm --prefix frontend run build",
+    "test": "npm --prefix backend test",
+    "start": "node backend/dist/index.js",
+    "electron": "electron electron/main.cjs",
+    "dist:win": "npm run build && electron-builder --win"
+  },
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.netrix.app",
+    "productName": "NETRIX",
+    "files": ["electron/**", "backend/dist/**", "frontend/dist/**", "package.json"],
+    "win": { "target": "nsis" },
+    "nsis": { "oneClick": false, "perMachine": false }
+  }
+}
